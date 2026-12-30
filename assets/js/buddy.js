@@ -22,6 +22,15 @@ const Paul = (() => {
     return { el, show };
   }
 
+  // Each step: [pose, frame within the pose, milliseconds]
+  const acts = {
+    watch: [["watch", 1, 200], ["watch", 2, 1500], ["watch", 1, 320], ["watch", 2, 1100], ["watch", 1, 200]],
+    tie: [["tie", 1, 340], ["tie", 2, 340], ["tie", 1, 300], ["tie", 2, 340], ["tie", 1, 300], ["tie", 2, 700]],
+    jacket: [["jacket", 1, 300], ["jacket", 2, 260], ["jacket", 3, 260], ["jacket", 4, 260], ["jacket", 5, 240],
+      ["jacket", 6, 2800], ["jacket", 5, 420], ["jacket", 6, 1500], ["jacket", 7, 900],
+      ["jacket", 3, 260], ["jacket", 2, 260], ["jacket", 1, 300]],
+  };
+
   // Two clicks or taps less than 0.2 s apart hurt.
   function sensitive(el, react) {
     let last = -1000, over;
@@ -50,7 +59,7 @@ const Paul = (() => {
     else addEventListener("load", start);
   });
 
-  return { make, sensitive, ready };
+  return { make, sensitive, ready, acts };
 })();
 
 (() => {
@@ -60,15 +69,13 @@ const Paul = (() => {
   // Each step: [pose, frame within the pose, milliseconds, how far the box is pushed (px)]
   const cycle = [2, 3, 4, 5, 6, 7];
   const ACTS = [
-    [["watch", 1, 200], ["watch", 2, 1500], ["watch", 1, 320], ["watch", 2, 1100], ["watch", 1, 200]],
+    Paul.acts.watch,
     [["lean", 0, 320], ["lean", 1, 450], ["lean", 2, 3400], ["lean", 1, 450], ["lean", 0, 320]],
-    [["tie", 1, 340], ["tie", 2, 340], ["tie", 1, 300], ["tie", 2, 340], ["tie", 1, 300], ["tie", 2, 700]],
+    Paul.acts.tie,
     [["push", 0, 340], ["push", 1, 240],
       ...[...cycle, ...cycle, ...cycle].map((k, i) => ["push", k, 170, Math.min(7, 1 + i * .5)]),
       ["push", 1, 260], ["push", 0, 340]],
-    [["jacket", 1, 300], ["jacket", 2, 260], ["jacket", 3, 260], ["jacket", 4, 260], ["jacket", 5, 240],
-      ["jacket", 6, 2800], ["jacket", 5, 420], ["jacket", 6, 1500], ["jacket", 7, 900],
-      ["jacket", 3, 260], ["jacket", 2, 260], ["jacket", 1, 300]],
+    Paul.acts.jacket,
   ];
   const REST = ["watch", 0, 2400];
 

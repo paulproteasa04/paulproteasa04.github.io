@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#EDE6DC">
+    <meta name="description" content="ReSearch by UPB Drive: home page demo.">
+    <title>ReSearch | UPB Drive Aero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  <link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="guard.css">
+<script src="guard.js"></script>
+</head>
+  <body data-page="overview">
+    <a class="skip-link" href="#main">Skip to research</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#" data-locked aria-label="UPB Drive aero research overview">
+          <img class="brand-logo" src="poze/UPBDriveLOGO-transparent.png" alt="">
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#" data-locked aria-current="page">Overview</a>
+          <a href="#" data-locked>Sidepod</a>
+          <a href="#" data-locked>Venturi</a>
+          <a href="#" data-locked>Rules &amp; Validation</a>
+        </nav>
+        <details class="mobile-nav">
+          <summary><span class="menu-icon" aria-hidden="true"><span></span><span></span></span><span>Pages</span></summary>
+          <nav class="mobile-menu" aria-label="Mobile navigation">
+            <a href="#" data-locked aria-current="page">Overview</a>
+            <a href="#" data-locked>Sidepod</a>
+            <a href="#" data-locked>Venturi</a>
+            <a href="#" data-locked>Rules &amp; Validation</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero hero--research" id="top">
+        <div class="research-hero__photos" aria-hidden="true">
+          <img class="research-hero__photo-main" src="photos/main.jpg" alt="">
+          <img class="research-hero__photo-secondary research-hero__photo-secondary--one" src="photos/bw.jpg" alt="">
+          <img class="research-hero__photo-secondary research-hero__photo-secondary--two" src="photos/track.jpg" alt="">
+        </div>
+        <div class="research-hero__wash" aria-hidden="true"></div>
+        <div class="container research-hero__layout">
+          <div class="research-hero__copy reveal">
+            <div class="research-wordmark-wrap" data-research-magnifier>
+              <h1 class="research-wordmark" aria-label="ReSearch"><span class="research-wordmark__re">Re</span><span class="research-wordmark__search">Search</span></h1>
+              <div class="research-magnifier" aria-hidden="true">
+                <div class="research-magnifier__lens"></div>
+                <svg class="research-magnifier__glass" viewBox="0 0 739 740" aria-hidden="true" focusable="false">
+                  <defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#77797d"/><stop offset="1" stop-color="#d9dadd"/></linearGradient></defs><path d="M410 412 L462 464" stroke="#8b8d91" stroke-width="30" stroke-linecap="round"/><path d="M466 468 L680 682" stroke="#2b2420" stroke-width="44" stroke-linecap="round"/><circle cx="278" cy="280" r="172" fill="none" stroke="url(#rim)" stroke-width="18"/>
+                </svg>
+              </div>
+            </div>
+            <p class="hero-lede">Research the airflow that shapes our sidepod and Venturi tunnel.</p>
+            <div class="hero-actions">
+              <a class="button" href="#" data-locked>Explore Sidepod</a>
+              <a class="button button--outline" href="#" data-locked>Explore Venturi</a>
+            </div>
+            <a class="research-hero__validation text-link" href="#" data-locked>Rules, sources &amp; validation plan</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-space" aria-labelledby="thesis-title">
+        <div class="container overview-grid">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Research conclusion</p>
+            <h2 id="thesis-title">Validate the coupled system before changing its shape</h2>
+            <p>A cooling outlet can alter sidepod flow and rear wake; a floor feature can change with yaw, steering, ride height and roll. Compare complete configurations at equal cooling duty and representative operating states, not by isolated geometry or a single CFD image.</p>
+            <a class="text-link" href="#" data-locked>See the proposed test sequence</a>
+          </div>
+          <aside class="report-panel reveal redacted"><b>Confidential</b><span>Car data from the team is not shown.</span></aside>
+        </div>
+      </section>
+
+      <section class="section-space section-tint" aria-labelledby="priorities-title">
+        <div class="container">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Development order</p>
+            <h2 id="priorities-title">Three questions to answer first</h2>
+            <p>Keep the current geometry as the control. Promote a change only when it addresses a measured limitation and survives a fair comparison.</p>
+          </div>
+          <div class="priority-grid">
+            <article class="priority-card reveal">
+              <span class="card-number">01</span>
+              <h3>Does the radiator system meet its duty?</h3>
+              <p>Measure core pressure drop, face-flow distribution, heat rejection, fan contribution and outlet back-pressure before sizing another inlet or adding louvers.</p>
+              <a class="text-link" href="#" data-locked>Cooling duct and outlet</a>
+            </article>
+            <article class="priority-card reveal">
+              <span class="card-number">02</span>
+              <h3>Is the tunnel stable through the car's attitude range?</h3>
+              <p>Map throat and diffuser pressure through ride-height, yaw, steering, pitch and roll cases. The legal static ground-clearance minimum is not a dynamic running target.</p>
+              <a class="text-link" href="#" data-locked>Tunnel geometry sweep</a>
+            </article>
+            <article class="priority-card reveal">
+              <span class="card-number">03</span>
+              <h3>Can an accessory solve a demonstrated problem?</h3>
+              <p>Optimize the reported side-floor, vortex generator and rear-wheel guides before adding gills, vanes, fences or diffuser openings.</p>
+              <a class="text-link" href="#" data-locked>Sidepod options</a> · <a class="text-link" href="#" data-locked>Venturi options</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-space" aria-labelledby="routes-title">
+        <div class="container">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Research map</p>
+            <h2 id="routes-title">Follow the engineering question</h2>
+          </div>
+          <div class="route-grid">
+            <a class="route-card reveal" href="#" data-locked><span>01</span><strong>Sidepod &amp; cooling</strong><small>Inlet, radiator duct, outlet, outer shape and related studies</small></a>
+            <a class="route-card reveal" href="#" data-locked><span>02</span><strong>Venturi tunnel</strong><small>Throat, diffuser, floor edge, wheel wake and F1 precedents</small></a>
+            <a class="route-card reveal" href="#" data-locked><span>03</span><strong>Rules &amp; validation</strong><small>FSG envelope, manufacture, test plan and sources</small></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p><strong>UPB DRIVE / AERO R&amp;D</strong><br>Sidepods &amp; Venturi tunnels</p>
+        <a class="back-top" href="#top">Back to top</a>
+        <p class="footer-meta">Demo of the home page only. Photos: UPB Drive.</p>
+      </div>
+    </footer>
+  </body>
+</html>

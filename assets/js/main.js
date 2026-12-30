@@ -41,7 +41,7 @@ document.addEventListener("click", event => {
   }
   else if (event.target.closest("[data-contact]")) contact.showModal();
   else if (event.target.closest("[data-close]") || event.target === contact) contact.close();
-  else if (lightbox.open) lightbox.close();
+  else if (lightbox.open) closePhoto();
   else {
     const zoom = event.target.closest(".zoom");
     if (!zoom) return;
@@ -65,18 +65,51 @@ document.addEventListener("click", event => {
       };
       loader.src = large;
     }
+    lightbox.classList.remove("closing");
+    lightbox.source = source;
+    $(".close", lightbox).classList.remove("near");
     lightbox.showModal();
+    lightbox.focus(); // otherwise the X takes the focus and shows at once
     // Grow the large picture out of the thumbnail that was clicked.
     const from = source.getBoundingClientRect();
     requestAnimationFrame(() => {
-      const to = big.getBoundingClientRect();
-      if (!to.width) return;
-      big.animate([
-        { transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})` },
-        { transform: "none" },
-      ], { duration: 650, easing: "cubic-bezier(.22,1,.36,1)" });
+      if (still || !big.getBoundingClientRect().width) return;
+      big.animate([{ transform: towards(from, big) }, { transform: "none" }],
+        { duration: 800, easing: "cubic-bezier(.4,0,.15,1)" });
     });
   }
+});
+
+// Where the large picture has to go to sit exactly on the thumbnail
+function towards(rect, big) {
+  const to = big.getBoundingClientRect();
+  return `translate(${rect.left + rect.width / 2 - to.left - to.width / 2}px, ${rect.top + rect.height / 2 - to.top - to.height / 2}px) scale(${rect.width / to.width})`;
+}
+
+// Shrink the picture back into its place, then close.
+function closePhoto() {
+  if (lightbox.classList.contains("closing")) return;
+  const big = $("img", lightbox);
+  const rect = lightbox.source?.getBoundingClientRect();
+  if (still || !rect?.width) return lightbox.close();
+  lightbox.classList.add("closing");
+  const onScreen = rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+  const shrink = big.animate(
+    [{ transform: "none", opacity: 1 }, { transform: onScreen ? towards(rect, big) : "scale(.6)", opacity: onScreen ? 1 : 0 }],
+    { duration: 700, easing: "cubic-bezier(.4,0,.15,1)", fill: "forwards" });
+  shrink.onfinish = () => {
+    lightbox.close();
+    lightbox.classList.remove("closing");
+    shrink.cancel();
+  };
+}
+lightbox.addEventListener("cancel", event => { event.preventDefault(); closePhoto(); });
+lightbox.tabIndex = -1;
+// The X appears within 250px of the pointer and stays out of the way otherwise.
+lightbox.addEventListener("pointermove", event => {
+  const close = $(".close", lightbox), box = close.getBoundingClientRect();
+  const away = Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2);
+  close.classList.toggle("near", away <= 250);
 });
 
 // Cursor dot that turns into a label
@@ -289,3 +322,33 @@ document.addEventListener("click", event => {
   if (link.origin === location.origin && link.pathname !== location.pathname) progress.classList.add("on");
 });
 addEventListener("pageshow", () => progress.classList.remove("on"));
+
+// Gallery: the columns drift up and down at their own pace as you scroll, and
+// each picture fades back in every time it returns to the screen.
+const masonry = $(".masonry");
+if (masonry && !still) {
+  const tiles = [...masonry.children];
+  const speeds = [.045, .12, .07, .14];
+  let waiting = 0;
+  const float = () => {
+    waiting = 0;
+    const columns = [...new Set(tiles.map(tile => tile.offsetLeft))].sort((a, b) => a - b);
+    const strength = phone.matches ? .4 : 1;
+    for (const tile of tiles) {
+      // Further from the middle of the screen, further from its place: the
+      // pictures of one column spread apart, so they never overlap.
+      const off = tile.offsetTop + tile.offsetHeight / 2 - scrollY - innerHeight / 2;
+      const speed = speeds[columns.indexOf(tile.offsetLeft) % speeds.length] * strength;
+      tile.style.translate = `0 ${Math.max(-innerHeight, Math.min(innerHeight, off)) * speed}px`;
+    }
+  };
+  const request = () => { waiting ||= requestAnimationFrame(float); };
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", request);
+  addEventListener("load", request);
+  float();
+  const seen = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.classList.toggle("away", !entry.isIntersecting);
+  }, { rootMargin: "0px 0px -4% 0px" });
+  tiles.forEach(tile => seen.observe(tile));
+}
