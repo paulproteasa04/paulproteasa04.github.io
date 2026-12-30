@@ -18,7 +18,7 @@
   const GAP = 250;      // px between the walker and the section behind him
   const PACE = 1.3;     // px of movement for each px scrolled
   const CYCLE = [2, 3, 4, 5, 6, 7];
-  const COME = 800;     // ms to walk up to the bar
+  const COME = 1100;    // ms to walk up to the bar
   const BORED = 10000;  // ms of leaning before he finds something to do
 
   let walker = null, hurtUntil = 0, plan = null, shown = 0, frame = 0, reelSpan = 0, reelTop = 0;
@@ -160,7 +160,7 @@
     if (mode !== "coming") { mode = "coming"; since = now; }
     const t = clamp((now - since) / COME), from = -walker.el.offsetWidth;
     stand(from + (wall - from) * t);
-    walker.show("push", CYCLE[Math.floor((wall - from) * t / 34) % CYCLE.length]);
+    walker.show("walk", Math.floor((wall - from) * t / 26) % 4); // upright, hands by his sides
     if (t < 1) return true;
     lean();
     return false;

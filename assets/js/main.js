@@ -328,7 +328,6 @@ addEventListener("pageshow", () => progress.classList.remove("on"));
 const masonry = $(".masonry");
 if (masonry && !still) {
   const tiles = [...masonry.children];
-  const speeds = [.045, .12, .07, .14];
   let waiting = 0;
   const float = () => {
     waiting = 0;
@@ -338,7 +337,11 @@ if (masonry && !still) {
       // Further from the middle of the screen, further from its place: the
       // pictures of one column spread apart, so they never overlap.
       const off = tile.offsetTop + tile.offsetHeight / 2 - scrollY - innerHeight / 2;
-      const speed = speeds[columns.indexOf(tile.offsetLeft) % speeds.length] * strength;
+      // The outer columns rise faster than the ones between them (with two
+      // columns, the left one is the fast one).
+      const column = columns.indexOf(tile.offsetLeft);
+      const outer = column === 0 || (column === columns.length - 1 && columns.length > 2);
+      const speed = (outer ? .24 : .03) * strength;
       tile.style.translate = `0 ${Math.max(-innerHeight, Math.min(innerHeight, off)) * speed}px`;
     }
   };
