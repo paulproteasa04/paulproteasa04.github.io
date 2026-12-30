@@ -6,13 +6,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Car 44 — NXP Cup Build Log &amp; Development App | Paul-Eduard Proteasa</title>
-  <meta name="description" content="Autonomous track-following car built for the NXP Cup Bootcamp (4th place, ~14.847 s) and RoboChallenge 2026: 5-day build story, Pixy2 vision, C firmware comparison, and local test logger.">
+  <meta name="description" content="Autonomous track-following car built for the NXP Cup Bootcamp (4th place, ~14.847 s) and RoboChallenge 2026: 5-day build story, Pixy2 vision, PixyMon tracking, and local test logger.">
   <meta name="author" content="Paul-Eduard Proteasa">
   <meta name="theme-color" content="#0a0b0d">
   <!-- Open Graph (replace SITE_URL when publishing) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Car 44 — NXP Cup Build Log &amp; Development App">
-  <meta property="og:description" content="5-day NXP Cup Bootcamp story, RoboChallenge firmware evolution, PixyMon v2 tracking comparator, and local-first test logger.">
+  <meta property="og:description" content="5-day NXP Cup Bootcamp story, RoboChallenge, PixyMon v2 tracking comparator, and local-first test logger.">
   <!-- <meta property="og:url" content="https://SITE_URL/"> -->
   <!-- <meta property="og:image" content="https://SITE_URL/assets/img/og-preview.jpg"> -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b0d'/%3E%3Crect x='0' y='58' width='22' height='6' fill='%23fca600'/%3E%3Crect x='22' y='58' width='20' height='6' fill='%230eafe0'/%3E%3Crect x='42' y='58' width='22' height='6' fill='%2369ca00'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='26' letter-spacing='-1' fill='%23f3f5f7'%3E44%3C/text%3E%3C/svg%3E">
@@ -711,118 +711,6 @@
     .credit-tag { color: var(--text); font-weight: 500; }
 
     /* =====================================================================
-       FIRMWARE (dark)
-       ===================================================================== */
-    .fw-cards {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--s4); margin-bottom: clamp(56px, 7vw, 96px);
-    }
-    .fw-card {
-      padding: var(--s6) var(--s5) var(--s5);
-      border-radius: var(--r-lg);
-      background: var(--night-2);
-      box-shadow: inset 0 0 0 1px var(--night-line);
-      transition: transform 0.6s var(--ease-expo), box-shadow 0.3s;
-    }
-    .fw-card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--night-line-strong); }
-    .fw-status {
-      display: inline-flex; align-items: center; gap: 8px; margin-bottom: var(--s5);
-      font-size: 13px; font-weight: 500; color: var(--night-subtle);
-    }
-    .fw-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-    .fw-status.ok::before { background: var(--night-text); }
-    .fw-status.warn::before { box-shadow: inset 0 0 0 1.5px var(--night-text); }
-    .fw-status.priv::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--night-muted); border-radius: 2px; }
-    .fw-card h3 { margin: 0 0 var(--s3); font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
-    .fw-card p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--night-muted); }
-
-    .table-scroll { overflow-x: auto; margin-bottom: clamp(56px, 7vw, 96px); }
-    .diff-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; }
-    .diff-table th {
-      padding: 0 var(--s4) var(--s4); text-align: left;
-      font-size: 13px; font-weight: 500; color: var(--night-muted);
-      border-bottom: 1px solid var(--night-line-strong);
-    }
-    .diff-table th:first-child, .diff-table td:first-child { padding-left: 0; }
-    .diff-table th.num, .diff-table td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .diff-table td { padding: 18px var(--s4); border-bottom: 1px solid var(--night-line); color: var(--night-muted); vertical-align: top; }
-    .diff-table td.param { font-family: var(--mono); font-size: 14px; color: var(--night-text); white-space: nowrap; }
-    .diff-table td.num { color: var(--night-subtle); font-size: 14px; }
-    .diff-table td.num.delta { color: #fff; font-weight: 600; }
-    .diff-table tbody tr { transition: background 0.2s; }
-    .diff-table tbody tr:hover td { background: rgb(255 255 255 / 0.03); }
-
-    .fw-viewer {
-      border-radius: var(--r-lg); overflow: hidden;
-      background: var(--night-2);
-      box-shadow: inset 0 0 0 1px var(--night-line);
-    }
-    .fw-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap;
-      padding: var(--s3);
-      border-bottom: 1px solid var(--night-line);
-    }
-    /* outer radius 16 − padding 4 = inner 12 */
-    .fw-tabs {
-      position: relative; display: flex; flex-wrap: wrap; gap: 2px;
-      padding: 4px; border-radius: 16px; background: var(--night);
-    }
-    .fw-tab-ind {
-      position: absolute; left: 0; top: 0; z-index: 0;
-      border-radius: 12px; background: var(--night-text);
-      transition: transform 0.55s var(--ease-expo), width 0.55s var(--ease-expo), height 0.55s var(--ease-expo);
-    }
-    .fw-tab {
-      position: relative; z-index: 1;
-      height: 38px; padding: 0 14px; border: 0; border-radius: 12px;
-      background: transparent; color: var(--night-muted);
-      font-family: var(--mono); font-size: 13px; cursor: pointer; white-space: nowrap;
-      transition: color 0.3s;
-    }
-    .fw-tab:hover { color: var(--night-text); }
-    .fw-tab.active { color: var(--ink); }
-    .fw-tab small { margin-left: 6px; opacity: 0.65; font-size: 11.5px; }
-    .fw-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-    .fw-action {
-      height: 40px; padding: 0 16px; border-radius: 999px;
-      border: 1px solid var(--night-line-strong); background: transparent; color: var(--night-text);
-      font-size: 14px; font-weight: 500; cursor: pointer;
-      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s var(--ease-spring);
-    }
-    .fw-action:hover { border-color: var(--night-subtle); }
-    .fw-action:active { transform: scale(0.95); }
-    .fw-action.copied { border-color: var(--night-text); }
-    .fw-action.load { background: #fff; border-color: #fff; color: var(--ink); }
-    .fw-action.load:hover { background: #e6e9ec; border-color: #e6e9ec; }
-    .fw-meta {
-      display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap;
-      padding: var(--s3) var(--s5);
-      border-bottom: 1px solid var(--night-line);
-      font-family: var(--mono); font-size: 12.5px; color: var(--night-muted);
-    }
-    .fw-pre {
-      margin: 0; padding: var(--s5);
-      max-height: 480px; overflow: auto;
-      background: #07080a; color: #e3e7eb;
-      font-family: var(--mono); font-size: 13px; line-height: 1.65; tab-size: 4;
-      scrollbar-color: var(--night-line-strong) transparent;
-    }
-    .fw-pre.is-expanded { max-height: none; }
-    .fw-foot {
-      display: flex; justify-content: space-between; align-items: center; gap: var(--s3);
-      padding: var(--s2) var(--s2) var(--s2) var(--s5);
-      border-top: 1px solid var(--night-line);
-      font-size: 13px; color: var(--night-muted);
-    }
-    .fw-expand {
-      height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
-      background: transparent; color: var(--night-text);
-      font-size: 13.5px; font-weight: 500; cursor: pointer;
-      transition: background 0.2s;
-    }
-    .fw-expand:hover { background: rgb(255 255 255 / 0.08); }
-
-    /* =====================================================================
        LOGGER (light workbench) — value-based colours preserved
        ===================================================================== */
     .logger-zone {
@@ -1223,7 +1111,6 @@
       .history-list { max-height: none; overflow: visible; }
       .story-grid { grid-template-columns: 1fr; }
       .story-copy { position: static; }
-      .fw-cards { grid-template-columns: 1fr; }
       .footer-top { grid-template-columns: 1fr 1fr; }
       .footer-links { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
     }
@@ -1315,7 +1202,6 @@
         <span class="nav-ind" id="nav-ind" aria-hidden="true"></span>
         <a href="#story" data-nav="story">Story</a>
         <a href="#track" data-nav="track">Track</a>
-        <a href="#firmware" data-nav="firmware">Firmware</a>
         <a href="#logger" data-nav="logger">Logger</a>
       </div>
       <button type="button" class="nav-contact" data-panel-open aria-haspopup="dialog" aria-controls="panel">Contact</button>
@@ -1564,7 +1450,7 @@
             </figure>
             <div class="vid-copy">
               <h3>Why the baseline beat raw pace</h3>
-              <p>Both clips run the calm, dual-lookahead <code>v1</code> firmware below — 60% max speed, 0.40 steering filter, and a 7-frame straight-hold through intersections. By keeping the nose settled and slowing to <code>28.0</code> when Pixy dropped vectors, car 44 cleared the S-curves and race grid without leaving the tape. Both videos start muted; tap the speaker icon for track audio.</p>
+              <p>Both clips run the calm, dual-lookahead <code>v1</code> firmware — 60% max speed, 0.40 steering filter, and a 7-frame straight-hold through intersections. By keeping the nose settled and slowing to <code>28.0</code> if a camera read failed, car 44 cleared the S-curves and race grid without leaving the tape. Both videos start muted; tap the speaker icon for track audio.</p>
             </div>
           </div>
         </div>
@@ -1684,117 +1570,13 @@
     </section>
 
     <!-- ===============================================================
-         03 — FIRMWARE ARCHIVE (dark)
-         =============================================================== -->
-    <section class="band band-dark" id="firmware" data-theme="dark" aria-labelledby="fw-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow reveal"><span class="tnum">03</span>Firmware archive</p>
-            <h2 class="section-title" id="fw-title" data-split>Stability vs. pace in C.</h2>
-          </div>
-          <p class="section-note reveal">Side-by-side parameters taken from both builds — plus a note on the tuned revision kept private locally.</p>
-        </div>
-
-        <div class="fw-cards reveal">
-          <article class="fw-card">
-            <span class="fw-status ok">Bootcamp v1</span>
-            <h3>Stable baseline (4th place)</h3>
-            <p>The exact firmware running in both bootcamp videos above. Proportional center + heading control, heavy far look-ahead (65%), soft 0.40 filter, explicit 7-frame intersection hold, and 28.0 fallback speed.</p>
-          </article>
-          <article class="fw-card">
-            <span class="fw-status warn">RoboChallenge v2</span>
-            <h3>Aggressive PID + differential</h3>
-            <p>Added a DWT-timed discrete PID loop, non-linear angle amplification, torque-vectoring differential drive, and 100.0 max speed — but shifted look-ahead near (83%), cranked filter to 0.90, and kept full throttle on vector loss.</p>
-          </article>
-          <article class="fw-card">
-            <span class="fw-status priv">Private revision · Local only</span>
-            <h3>Working fast build</h3>
-            <p>A later, faster tuned revision that solved the instability is deliberately excluded from the public repository and stored only inside local JSON backups via the logger below.</p>
-          </article>
-        </div>
-
-        <div class="table-scroll reveal">
-          <table class="diff-table">
-            <thead>
-              <tr>
-                <th>Parameter</th>
-                <th class="num">Bootcamp v1</th>
-                <th class="num">RoboChallenge v2</th>
-                <th>Effect on track behavior</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="param">Control law</td>
-                <td class="num">P + heading</td>
-                <td class="num delta">Discrete PID</td>
-                <td>Derivative term responds faster, but adds vector-noise sensitivity.</td>
-              </tr>
-              <tr>
-                <td class="param">SPEED_MAX</td>
-                <td class="num">60.0</td>
-                <td class="num delta">100.0</td>
-                <td>Higher straight-line pace; narrower margin for late turn-in.</td>
-              </tr>
-              <tr>
-                <td class="param">SPEED_NO_VECTOR</td>
-                <td class="num">28.0</td>
-                <td class="num delta">100.0</td>
-                <td>No slowdown when Pixy loses the line (removed safety buffer).</td>
-              </tr>
-              <tr>
-                <td class="param">STEERING_FILTER</td>
-                <td class="num">0.40</td>
-                <td class="num delta">0.90</td>
-                <td>Much less low-pass smoothing — immediate, twitchier servo jumps.</td>
-              </tr>
-              <tr>
-                <td class="param">Look-ahead (near / far)</td>
-                <td class="num">0.35 / 0.65</td>
-                <td class="num delta">0.83 / 0.17</td>
-                <td>Shifted gaze closer to the nose, delaying reaction to upcoming hairpins.</td>
-              </tr>
-              <tr>
-                <td class="param">MAX_VECTORS</td>
-                <td class="num">10</td>
-                <td class="num">4</td>
-                <td>Fewer candidate segments evaluated per camera frame.</td>
-              </tr>
-              <tr>
-                <td class="param">Intersection hold</td>
-                <td class="num">7 frames</td>
-                <td class="num delta">None</td>
-                <td>Dropped horizontal-vector state machine (|angle| ≥ 65°, len ≥ 10).</td>
-              </tr>
-              <tr>
-                <td class="param">Differential drive</td>
-                <td class="num">Off</td>
-                <td class="num delta">1.00 + 50 ms decel</td>
-                <td>Inner wheel slows on hard turns after a short equal-wheel deceleration.</td>
-              </tr>
-              <tr>
-                <td class="param">STEERING_OFFSET</td>
-                <td class="num">−15</td>
-                <td class="num">14</td>
-                <td>Re-zeroed mechanical servo center between builds.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p class="section-note reveal">The source code is available on request.</p>
-      </div>
-    </section>
-
-    <!-- ===============================================================
          04 — TRACK TEST LOGGER (light)
          All application logic preserved verbatim (STORAGE_KEY, scoring, JSON).
          =============================================================== -->
     <section class="logger-zone" id="logger" data-theme="light" aria-labelledby="logger-title">
       <div class="logger-headbar">
         <div>
-          <p class="eyebrow reveal"><span class="tnum">04</span>Development app</p>
+          <p class="eyebrow reveal"><span class="tnum">03</span>Development app</p>
           <h2 class="section-title" id="logger-title" data-split>Track test logger</h2>
         </div>
         <div class="logger-meta-tools">
@@ -1929,8 +1711,8 @@
             <p>Weighted factors: 35% success rate, 30% lap time (compared with the fastest recorded lap on the same circuit), 15% turning, 15% speed, and 5% smoothness. If no lap time is entered, its 30% weight is redistributed proportionally across the remaining factors.</p>
           </details>
           <details class="faq-item">
-            <summary>Where are tests and private firmware revisions stored?</summary>
-            <p>Everything stays strictly inside your browser under <code>localStorage</code> key <code>nxp-cup-development-tests</code> — nothing is uploaded anywhere. Use Export JSON for local backups of private builds and Import JSON to restore them on another machine.</p>
+            <summary>Where are tests stored?</summary>
+            <p>Everything stays strictly inside your browser under <code>localStorage</code> key <code>nxp-cup-development-tests</code> — nothing is uploaded anywhere. Use Export JSON for local backups and Import JSON to restore them on another machine.</p>
           </details>
         </div>
       </div>
@@ -1981,8 +1763,7 @@
         <ul class="panel-links">
           <li><a href="#story" data-panel-link>Story <span>01</span></a></li>
           <li><a href="#track" data-panel-link>Track <span>02</span></a></li>
-          <li><a href="#firmware" data-panel-link>Firmware <span>03</span></a></li>
-          <li><a href="#logger" data-panel-link>Logger <span>04</span></a></li>
+          <li><a href="#logger" data-panel-link>Logger <span>03</span></a></li>
         </ul>
       </nav>
       <p class="panel-name">Paul-Eduard Proteasa</p>
@@ -2450,10 +2231,8 @@
           ${open ? `<div class="runs">${runs}</div>` : ""}
         </div>`;
       }).join("") : `<div class="empty">${entries.length === 0
-        ? `No tests yet. Saved tests appear here, grouped by code version.<br><button type="button" class="empty-cta" id="empty-load-v1">Load Bootcamp v1 draft</button>`
+        ? `No tests yet. Saved tests appear here, grouped by code version.`
         : `No tests match “${escapeHtml(state.query.trim())}”.`}</div>`;
-      const emptyBtn = $("empty-load-v1");
-      if (emptyBtn) emptyBtn.addEventListener("click", () => document.getElementById("firmware").scrollIntoView());
     }
 
     /* Events */
@@ -2555,7 +2334,7 @@
     /* =====================================================================
        2. EDITORIAL INTERACTIONS
           Intro, masthead, panel, reveals, timeline follower, colour toggle,
-          videos, comparator, lightbox, firmware archive.
+          videos, comparator, lightbox.
        ===================================================================== */
     const root = document.documentElement;
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -280,19 +280,27 @@
       gl.uniform3fv(u.background, dark ? [.06, .06, .075] : [.925, .925, .937]);
       const focus = keys[now].focus;
       for (const part of parts) {
-        const flap = part.name === "flap";
-        part.fade = lerp(part.fade, focus && !focus.includes(part.name) ? .62 : 0, still ? 1 : .12);
-        gl.uniform1f(u.fade, part.fade);
+        const name = part.name.replace("-cap", ""), lid = name !== part.name;
+        const flap = name === "flap";
+        part.fade = lerp(part.fade, focus && !focus.includes(name) ? .62 : 0, still ? 1 : .12);
         // Slide both endplates away to show the aerofoil profiles.
-        const cutting = (part.name === "wing" || flap) && state.cut > .001;
-        gl.uniform1f(u.clipLow, cutting ? lerp(-345, -250, state.cut) : -1e6);
-        gl.uniform1f(u.clipHigh, cutting ? lerp(40, -62, state.cut) : 1e6);
-        gl.uniform3fv(u.color, flap ? (dark ? [.13, .17, .78] : [.02, .03, .52])
-          : (dark ? [.34, .35, .38] : [.2, .21, .23]));
+        const cutting = (name === "wing" || flap) && state.cut > .001;
+        if (lid && !cutting) continue;
+        const low = lerp(-345, -250, state.cut), high = lerp(40, -62, state.cut);
+        gl.uniform1f(u.fade, part.fade);
+        gl.uniform1f(u.clipLow, cutting && !lid ? low : -1e6);
+        gl.uniform1f(u.clipHigh, cutting && !lid ? high : 1e6);
+        const tone = flap ? (dark ? [.13, .17, .78] : [.02, .03, .52]) : (dark ? [.34, .35, .38] : [.2, .21, .23]);
+        gl.uniform3fv(u.color, lid ? tone.map(v => v * 1.35 + .04) : tone);
         // The hinge pins sit at y = 82.3, z = 230 in the CAD export.
-        gl.uniformMatrix4fv(u.model, false, hinge(flap ? -state.drs * .78 : 0, 82.3, 229.96));
+        const model = hinge(flap ? -state.drs * .78 : 0, 82.3, 229.96);
         gl.bindVertexArray(part.vao);
-        gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_INT, 0);
+        // The cut aerofoils are hollow shells: a flat lid closes each end.
+        for (const x of lid ? [low + .1, high - .1] : [0]) {
+          model[12] = x;
+          gl.uniformMatrix4fv(u.model, false, model);
+          gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_INT, 0);
+        }
       }
       placeTag(tags[now], 1 - clamp01((Math.abs(at - now) - .18) / .14), viewProjection, shift);
       requestAnimationFrame(draw);

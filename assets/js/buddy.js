@@ -1,8 +1,61 @@
 "use strict";
-// Mini Paul stands beside a box: rest, one pose, rest again, then the next one.
+// Mini Paul. Beside a box he rests, strikes a pose, rests again; about.js also
+// borrows him to push sections across the screen.
+const Paul = (() => {
+  if (typeof BUDDY === "undefined") return null;
+  const script = document.currentScript.src;
+  const frames = Object.values(BUDDY.poses).flat().length;
+
+  function make() {
+    const el = document.createElement("div");
+    el.className = "buddy";
+    el.setAttribute("aria-hidden", "true");
+    const sprite = document.createElement("i");
+    el.append(sprite);
+    el.style.setProperty("--cw", BUDDY.cell[0] / BUDDY.stand);
+    el.style.setProperty("--ch", BUDDY.cell[1] / BUDDY.stand);
+    el.style.setProperty("--wall", BUDDY.wall / BUDDY.stand);
+    el.style.setProperty("--frames", frames);
+    const show = (pose, k) => {
+      sprite.style.backgroundPositionX = `${BUDDY.poses[pose][k] / (frames - 1) * 100}%`;
+    };
+    return { el, show };
+  }
+
+  // Two clicks or taps less than 0.2 s apart hurt.
+  function sensitive(el, react) {
+    let last = -1000, over;
+    el.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      const again = event.timeStamp - last < 200;
+      last = event.timeStamp;
+      if (!again) return;
+      el.classList.remove("ouch");
+      void el.offsetWidth; // restart the shake
+      el.classList.add("ouch");
+      clearTimeout(over);
+      over = setTimeout(() => el.classList.remove("ouch"), 1100);
+      react(1100);
+    });
+  }
+
+  // The pictures are fetched after the page itself, so they never slow it down.
+  const ready = new Promise(resolve => {
+    const start = () => {
+      const sheet = new Image();
+      sheet.onload = resolve;
+      sheet.src = new URL("../img/buddy.webp", script).href;
+    };
+    if (document.readyState === "complete") start();
+    else addEventListener("load", start);
+  });
+
+  return { make, sensitive, ready };
+})();
+
 (() => {
   const perch = document.querySelector(".perch");
-  if (!perch || typeof BUDDY === "undefined") return;
+  if (!perch || !Paul) return;
 
   // Each step: [pose, frame within the pose, milliseconds, how far the box is pushed (px)]
   const cycle = [2, 3, 4, 5, 6, 7];
@@ -19,53 +72,42 @@
   ];
   const REST = ["watch", 0, 2400];
 
-  const buddy = document.createElement("div");
-  buddy.className = "buddy";
-  buddy.setAttribute("aria-hidden", "true");
-  const sprite = document.createElement("i");
-  buddy.append(sprite);
-  const frames = Object.values(BUDDY.poses).flat().length;
-  buddy.style.setProperty("--cw", BUDDY.cell[0] / BUDDY.stand);
-  buddy.style.setProperty("--ch", BUDDY.cell[1] / BUDDY.stand);
-  buddy.style.setProperty("--wall", BUDDY.wall / BUDDY.stand);
-  buddy.style.setProperty("--frames", frames);
-
+  const buddy = Paul.make();
   const show = ([pose, k, , push = 0]) => {
-    sprite.style.backgroundPositionX = `${BUDDY.poses[pose][k] / (frames - 1) * 100}%`;
+    buddy.show(pose, k);
     perch.style.setProperty("--push", `${push}px`);
   };
 
   const run = () => {
-    let visible = true, act = 0, step = -1;
+    let visible = true, act = 0, step = -1, timer;
     new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }).observe(perch);
+    const later = (ms) => { timer = setTimeout(next, ms); };
     const next = () => {
       // Out of sight: wait, without moving on.
-      if (!visible || document.hidden) return setTimeout(next, 600);
+      if (!visible || document.hidden) return later(600);
       step++;
       if (step >= ACTS[act].length) {
         step = -1;
         act = (act + 1) % ACTS.length;
         show(REST);
-        return setTimeout(next, REST[2]);
+        return later(REST[2]);
       }
       show(ACTS[act][step]);
-      setTimeout(next, ACTS[act][step][2]);
+      later(ACTS[act][step][2]);
     };
     show(REST);
-    setTimeout(next, 1400);
+    later(1400);
+    // Ouch: drop the pose, frown, then start again from rest.
+    Paul.sensitive(buddy.el, ms => {
+      clearTimeout(timer);
+      show(["push", 0]);
+      timer = setTimeout(() => { step = -1; show(REST); later(REST[2]); }, ms);
+    });
   };
 
-  // The pictures are fetched after the page itself, so they never slow it down.
-  const start = () => {
-    const sheet = new Image();
-    sheet.onload = () => {
-      perch.append(buddy);
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) show(REST);
-      else run();
-    };
-    sheet.src = new URL("../img/buddy.webp", script).href;
-  };
-  const script = document.currentScript.src;
-  if (document.readyState === "complete") start();
-  else addEventListener("load", start);
+  Paul.ready.then(() => {
+    perch.append(buddy.el);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) show(REST);
+    else run();
+  });
 })();

@@ -74,7 +74,7 @@ document.addEventListener("click", event => {
       big.animate([
         { transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})` },
         { transform: "none" },
-      ], { duration: 500, easing: "cubic-bezier(.22,1,.36,1)" });
+      ], { duration: 650, easing: "cubic-bezier(.22,1,.36,1)" });
     });
   }
 });
@@ -177,7 +177,6 @@ if (frame) {
     frame.style.top = `${mix(start.y, end.top, t)}px`;
     frame.style.width = `${mix(start.w, end.width, t)}px`;
     frame.style.height = `${mix(start.h, end.height, t)}px`;
-    frame.style.borderRadius = `${8 * t}px`;
 
     const inFeed = scrollY > shrinkStart;
     for (const [link, on] of [[projectsLink, inFeed], [homeLink, !inFeed]]) {
@@ -231,24 +230,6 @@ if (feed) {
   grow();
 }
 
-// About: the photo rows move right to left as the page scrolls
-const rows = [...document.querySelectorAll(".strip-row")];
-if (rows.length) {
-  const speed = [1, .7, .85];
-  let queued = false;
-  const slide = () => {
-    queued = false;
-    const box = rows[0].parentElement.getBoundingClientRect();
-    const progress = clamp((innerHeight - box.top) / (innerHeight + box.height));
-    rows.forEach((row, i) => { row.scrollLeft = progress * (row.scrollWidth - row.clientWidth) * speed[i % 3]; });
-  };
-  if (!still) {
-    addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(slide); } }, { passive: true });
-    addEventListener("resize", slide);
-    slide();
-  }
-}
-
 // Live demo: render the app at desktop width, scaled to fit, and open it on the chosen section
 for (const screen of document.querySelectorAll(".screen")) {
   const frame = $("iframe", screen);
@@ -283,6 +264,21 @@ for (const screen of document.querySelectorAll(".screen")) {
   addEventListener("resize", fit);
   fit();
 }
+
+// Music names keep moving until they are back at rest
+for (const chip of document.querySelectorAll(".music a")) {
+  if (still) break;
+  let held = false;
+  const start = () => { held = true; chip.classList.add("grooving"); };
+  const stop = () => { held = false; };
+  chip.addEventListener("pointerenter", start);
+  chip.addEventListener("focus", start);
+  chip.addEventListener("pointerleave", stop);
+  chip.addEventListener("blur", stop);
+  chip.addEventListener("animationiteration", () => { if (!held) chip.classList.remove("grooving"); });
+}
+
+if (still) for (const clip of document.querySelectorAll("video[autoplay]")) { clip.autoplay = false; clip.pause(); }
 
 // A thin bar at the top while the next page is on its way
 const progress = $(".progress");
