@@ -323,35 +323,89 @@ document.addEventListener("click", event => {
 });
 addEventListener("pageshow", () => progress.classList.remove("on"));
 
-// Gallery: the columns drift up and down at their own pace as you scroll, and
-// each picture fades back in every time it returns to the screen.
+// Gallery: three columns, the outer ones rising faster than the middle one as you
+// scroll. They hold more pictures, so that all of them still end together. Each
+// picture also fades back in every time it returns to the screen.
 const masonry = $(".masonry");
 if (masonry && !still) {
+  const BOOST = .35; // how much faster the outer columns go
   const tiles = [...masonry.children];
-  let waiting = 0;
+  let columns = [], speeds = [], start = 0, range = 1, waiting = 0;
   const float = () => {
     waiting = 0;
-    const columns = [...new Set(tiles.map(tile => tile.offsetLeft))].sort((a, b) => a - b);
-    const strength = phone.matches ? .4 : 1;
-    for (const tile of tiles) {
-      // Further from the middle of the screen, further from its place: the
-      // pictures of one column spread apart, so they never overlap.
-      const off = tile.offsetTop + tile.offsetHeight / 2 - scrollY - innerHeight / 2;
-      // The outer columns rise faster than the ones between them (with two
-      // columns, the left one is the fast one).
-      const column = columns.indexOf(tile.offsetLeft);
-      const outer = column === 0 || (column === columns.length - 1 && columns.length > 2);
-      const speed = (outer ? .24 : .03) * strength;
-      tile.style.translate = `0 ${Math.max(-innerHeight, Math.min(innerHeight, off)) * speed}px`;
-    }
+    const gone = Math.min(range, scrollY - start); // before the gallery they sit lower
+    columns.forEach((column, i) => { column.style.translate = `0 ${-speeds[i] * gone}px`; });
   };
   const request = () => { waiting ||= requestAnimationFrame(float); };
+  const measure = () => {
+    const count = innerWidth >= 900 ? 3 : innerWidth >= 600 ? 2 : 1;
+    const weights = count === 3 ? [1 + BOOST, 1, 1 + BOOST] : count === 2 ? [1 + BOOST, 1] : [1];
+    if (columns.length !== count) {
+      columns = weights.map(() => Object.assign(document.createElement("div"), { className: "lane" }));
+      masonry.classList.add("columns");
+      masonry.style.height = "";
+      masonry.replaceChildren(...columns);
+      for (const tile of tiles) {
+        const fill = columns.map((column, i) => column.offsetHeight / weights[i]);
+        columns[fill.indexOf(Math.min(...fill))].append(tile);
+      }
+    }
+    const heights = columns.map(column => column.offsetHeight);
+    const middle = heights[weights.indexOf(1)];
+    masonry.style.height = `${middle + parseFloat(getComputedStyle(masonry).paddingBottom)}px`;
+    start = masonry.getBoundingClientRect().top + scrollY;
+    range = Math.max(1, masonry.offsetHeight - innerHeight);
+    speeds = heights.map(height => Math.max(0, height - middle) / range);
+    float();
+  };
+  let pending;
   addEventListener("scroll", request, { passive: true });
-  addEventListener("resize", request);
-  addEventListener("load", request);
-  float();
+  addEventListener("resize", () => { clearTimeout(pending); pending = setTimeout(measure, 150); });
+  addEventListener("load", measure);
+  measure();
   const seen = new IntersectionObserver(entries => {
     for (const entry of entries) entry.target.classList.toggle("away", !entry.isIntersecting);
   }, { rootMargin: "0px 0px -4% 0px" });
   tiles.forEach(tile => seen.observe(tile));
+}
+
+// Projects menu: one pane of glass that changes shape from one list of names to the next.
+const holder = $(".has-menu");
+const menu = holder && $(".menu", holder);
+if (menu) {
+  const rows = [...menu.children];
+  const pane = document.createElement("li");
+  pane.className = "morph";
+  pane.setAttribute("aria-hidden", "true");
+  menu.append(pane);
+  menu.classList.add("morphing");
+  let open = null;
+  const shape = (left, top, width, height) => Object.assign(pane.style,
+    { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+  const show = row => {
+    if (open === row) return;
+    const list = $(".sub", row);
+    if (!open) { // the first one grows out of its own row
+      pane.classList.add("jump");
+      shape(row.offsetLeft, row.offsetTop, row.offsetWidth, row.offsetHeight);
+      void pane.offsetWidth;
+      pane.classList.remove("jump");
+    }
+    open?.classList.remove("open");
+    open = row;
+    row.classList.add("open");
+    pane.classList.add("on");
+    shape(row.offsetLeft + list.offsetLeft, row.offsetTop + list.offsetTop, list.offsetWidth, list.offsetHeight);
+  };
+  const hide = () => {
+    open?.classList.remove("open");
+    open = null;
+    pane.classList.remove("on");
+  };
+  for (const row of rows) {
+    row.addEventListener("pointerenter", () => show(row));
+    row.addEventListener("focusin", () => show(row));
+  }
+  holder.addEventListener("pointerleave", hide);
+  holder.addEventListener("focusout", event => { if (!holder.contains(event.relatedTarget)) hide(); });
 }
