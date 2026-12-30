@@ -299,7 +299,26 @@ dialog[open] { animation: pop .45s var(--ease); }
   .has-cursor .cursor { display: block; }
 }
 
+/* Mini Paul and the box he stands beside: its thick side is his wall */
+.perch { --h: 184px; --push: 0px; position: relative; width: fit-content; max-width: min(720px, calc(100% - 118px)); margin: 6px 0; }
+.note { display: flex; flex-direction: column; justify-content: center; min-height: var(--h); padding: 20px 26px; border: 1px solid var(--line); border-right: 3px solid var(--fg); border-radius: 10px 0 0 10px; }
+.perch.left { max-width: none; }
+.perch.left .note { border-right: 1px solid var(--line); border-left: 3px solid var(--fg); border-radius: 0 10px 10px 0; }
+.about-section .note p { margin: 0; }
+.note, .buddy { transform: translateX(calc(var(--push) * -1)); transition: transform .17s linear; }
+.perch.left .note, .perch.left .buddy { transform: translateX(var(--push)); }
+.buddy { position: absolute; bottom: 0; left: calc(100% - var(--h) * (var(--cw) - var(--wall))); width: calc(var(--h) * var(--cw)); height: calc(var(--h) * var(--ch)); pointer-events: none; animation: arrive .5s var(--ease); }
+.buddy i { display: block; width: 100%; height: 100%; background: url(../img/buddy.webp) 0 0 / calc(var(--frames) * 100%) 100% no-repeat; transform: scaleX(-1); }
+.perch.left .buddy { left: calc(var(--h) * var(--wall) * -1); }
+.perch.left .buddy i { transform: none; }
+/* a black suit needs a light edge on a black page */
+:root[data-theme="dark"] .buddy i { filter: drop-shadow(1px 0 0 rgba(255, 255, 255, .4)) drop-shadow(-1px 0 0 rgba(255, 255, 255, .4)) drop-shadow(0 -1px 0 rgba(255, 255, 255, .4)); }
+@keyframes arrive { from { opacity: 0; } }
+
 @media (max-width: 800px) {
+  .perch { --h: 128px; max-width: calc(100% - 80px); }
+  .perch.left { margin-left: 80px; max-width: calc(100% - 80px); }
+  .note { padding: 16px 16px; }
   .step .label { top: 9vh; }
   .step h2 { top: calc(9vh + 28px); }
   .step .copy { right: 5vw; bottom: 186px; }
